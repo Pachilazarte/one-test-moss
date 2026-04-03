@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Test de Moss · Adaptabilidad Social</title>
+  <link rel="icon" type="image/png" href="./img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+
+  <style>
+    body { font-family: 'Exo 2', sans-serif; }
+
+    /* Fondo nebulosa — idéntico a todos los tests */
+    .bg-scene {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(1200px 700px at 70% 25%, rgba(225,123,215,0.18), transparent 55%),
+        radial-gradient(1100px 700px at 80% 60%, rgba(107,225,227,0.14), transparent 55%),
+        radial-gradient(900px  600px at 20% 70%, rgba(228,199,106,0.10), transparent 60%),
+        linear-gradient(180deg, #000000, #1a181d);
+    }
+    .hex-pattern {
+      position: absolute; inset: -20%; opacity: 0.16;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='150' viewBox='0 0 260 150'%3E%3Cg fill='none' stroke='%23c6c9d7' stroke-opacity='0.85' stroke-width='1'%3E%3Cpath d='M50 20l20-12 20 12v24l-20 12-20-12z'/%3E%3Cpath d='M120 20l20-12 20 12v24l-20 12-20-12z'/%3E%3Cpath d='M190 20l20-12 20 12v24l-20 12-20-12z'/%3E%3Cpath d='M85 55l20-12 20 12v24l-20 12-20-12z'/%3E%3Cpath d='M155 55l20-12 20 12v24l-20 12-20-12z'/%3E%3Cpath d='M50 90l20-12 20 12v24l-20 12-20-12z'/%3E%3Cpath d='M120 90l20-12 20 12v24l-20 12-20-12z'/%3E%3Cpath d='M190 90l20-12 20 12v24l-20 12-20-12z'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 260px 150px; transform: rotate(-8deg); mix-blend-mode: screen;
+    }
+    #stars { position: absolute; inset: 0; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up { animation: fadeUp 0.35s ease both; }
+
+    .field-input:focus {
+      outline: none; border-color: #1e3a5f;
+      box-shadow: 0 0 0 3px rgba(30,58,95,0.12);
+    }
+
+    /* ── Item card ── */
+    .item-card {
+      background: white;
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 18px 18px 14px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    /* ── Badge ── */
+    .item-badge {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: #f0f4fa; color: #1e3a5f;
+      font-size: 10.5px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.06em;
+      padding: 4px 11px; border-radius: 20px; margin-bottom: 12px;
+    }
+    .item-badge-dot { width: 6px; height: 6px; background: #1e3a5f; border-radius: 50%; flex-shrink: 0; }
+
+    /* ── Opción ── */
+    .opt-card {
+      display: flex; align-items: flex-start; gap: 11px;
+      padding: 11px 13px;
+      border: 2px solid #e2e8f0; border-radius: 10px;
+      cursor: pointer; transition: all 0.18s;
+      background: #fff; user-select: none;
+    }
+    .opt-card:hover  { border-color: #93afd4; background: #f5f8fc; }
+    .opt-card.selected { border-color: #1e3a5f; background: #eef2fa; }
+
+    .opt-radio {
+      width: 17px; height: 17px; min-width: 17px;
+      border: 2px solid #cbd5e1; border-radius: 50%;
+      margin-top: 2px;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.18s;
+    }
+    .opt-card.selected .opt-radio { border-color: #1e3a5f; background: #1e3a5f; }
+    .opt-radio-dot { width: 6px; height: 6px; background: white; border-radius: 50%; opacity: 0; transition: opacity 0.18s; }
+    .opt-card.selected .opt-radio-dot { opacity: 1; }
+
+    .opt-letra { font-size: 11px; font-weight: 700; color: #94a3b8; flex-shrink: 0; width: 16px; margin-top: 2px; transition: color 0.18s; }
+    .opt-card.selected .opt-letra { color: #1e3a5f; }
+
+    .opt-texto { font-size: 12.5px; color: #374151; line-height: 1.5; flex: 1; transition: color 0.18s, font-weight 0.18s; }
+    .opt-card.selected .opt-texto { color: #1e3a5f; font-weight: 600; }
+
+    /* ── Spinner ── */
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner {
+      width: 44px; height: 44px;
+      border: 4px solid #e2e8f0; border-top-color: #1e3a5f;
+      border-radius: 50%; animation: spin 0.8s linear infinite;
+    }
+  </style>
+</head>
+
+<body class="bg-black min-h-screen overflow-x-hidden flex items-center justify-center py-10 px-4">
+
+  <!-- FONDO -->
+  <div class="bg-scene" aria-hidden="true">
+    <canvas id="stars"></canvas>
+    <div class="hex-pattern"></div>
+  </div>
+
+  <div class="relative z-10 w-full max-w-7xl bg-gray-100 rounded-3xl shadow-2xl overflow-hidden mx-auto">
+
+    <!-- HEADER -->
+    <div class="bg-white mx-5 mt-5 rounded-2xl flex items-center justify-between gap-6 px-7 py-6 mb-6">
+      <img src="./img/one-logocolor.png" alt="ONE Escencial"
+           class="h-16 w-auto flex-shrink-0" onerror="this.style.display='none'" />
+      <div class="text-right">
+        <h1 class="text-2xl font-bold text-gray-900 leading-snug">Test de Moss</h1>
+        <p class="text-sm font-semibold text-gray-400 mt-0.5">Adaptabilidad Social — Habilidades Interpersonales</p>
+      </div>
+    </div>
+
+    <div class="px-10 pb-10">
+
+      <!-- ══ PANTALLA 1: REGISTRO ══ -->
+      <div id="sReg" class="fade-up">
+        <h2 class="text-2xl font-bold text-gray-900 mb-8">Registro del Evaluado</h2>
+
+        <div class="mb-5">
+          <label class="block text-base font-semibold text-gray-700 mb-2">Nombre</label>
+          <input id="iNombre" type="text" placeholder="Ingrese su nombre"
+                 class="field-input w-full bg-white border border-gray-300 rounded-lg px-5 py-4 text-base text-gray-800 transition" />
+        </div>
+        <div class="mb-5">
+          <label class="block text-base font-semibold text-gray-700 mb-2">Apellido</label>
+          <input id="iApellido" type="text" placeholder="Ingrese su apellido"
+                 class="field-input w-full bg-white border border-gray-300 rounded-lg px-5 py-4 text-base text-gray-800 transition" />
+        </div>
+        <div class="mb-8">
+          <label class="block text-base font-semibold text-gray-700 mb-2">Email</label>
+          <input id="iCorreo" type="email" placeholder="Ingrese su correo"
+                 class="field-input w-full bg-white border border-gray-300 rounded-lg px-5 py-4 text-base text-gray-800 transition" />
+        </div>
+
+        <button onclick="goInstrucciones()"
+                class="w-full bg-blue-900 hover:bg-blue-950 text-white font-semibold text-lg py-4 rounded-lg transition">
+          Continuar
+        </button>
+      </div>
+
+      <!-- ══ PANTALLA 2: INSTRUCCIONES ══ -->
+      <div id="sInstr" class="hidden fade-up">
+        <h2 class="text-xl font-bold text-gray-900 mb-5">Instrucciones</h2>
+        <div class="bg-white border-l-4 border-blue-900 rounded-lg p-5 mb-6 text-sm text-gray-600 leading-relaxed">
+          <p class="mb-3">
+            A continuación encontrará <strong class="text-gray-800">30 situaciones</strong>.
+            Para cada una se sugieren <strong class="text-gray-800">cuatro alternativas de respuesta</strong>.
+            Seleccione la opción que usted considere la solución <strong class="text-gray-800">más acertada</strong>.
+          </p>
+          <p class="mb-3">
+            <strong class="text-gray-800">No marque más de una opción por pregunta.</strong>
+            Responda de acuerdo a su criterio, sin meditar demasiado cada respuesta.
+            El tiempo estimado de aplicación es de <strong class="text-gray-800">20 minutos</strong>.
+          </p>
+          <p class="text-xs text-gray-400 italic">
+            Test de Adaptabilidad Social de Moss. Evaluación de habilidades interpersonales y supervisión de personal.
+          </p>
+        </div>
+        <button onclick="goTest()"
+                class="w-full bg-blue-900 hover:bg-blue-950 text-white font-semibold text-base py-3.5 rounded-lg transition">
+          Comenzar evaluación
+        </button>
+      </div>
+
+      <!-- ══ PANTALLA 3: TEST ══ -->
+      <div id="sTest" class="hidden fade-up">
+
+        <!-- Progreso -->
+        <div class="mb-5">
+          <div class="flex justify-between text-xs font-semibold text-gray-500 mb-2">
+            <span id="progNum">Pregunta 1 de 30</span>
+            <span id="progPct">0%</span>
+          </div>
+          <div class="w-full h-2 bg-gray-300 rounded-full overflow-hidden">
+            <div id="progFill" class="h-full rounded-full transition-all duration-300"
+                 style="width:0%; background: linear-gradient(90deg,#1e3a5f,#2563eb)"></div>
+          </div>
+        </div>
+
+        <div class="bg-white border-l-4 border-blue-900 rounded-lg px-4 py-3 text-xs text-gray-600 mb-5">
+          Seleccione la opción que considera <strong>más acertada</strong>.
+          Al elegir, pasará automáticamente a la siguiente pregunta.
+        </div>
+
+        <div id="itemContainer"></div>
+
+        <div class="mt-5">
+          <button id="btnPrev" onclick="navAnt()"
+                  class="py-2.5 px-5 border border-gray-300 rounded-lg text-sm font-semibold text-gray-500 hover:border-blue-900 hover:text-blue-900 transition disabled:opacity-30 disabled:cursor-not-allowed"
+                  disabled>← Anterior</button>
+        </div>
+      </div>
+
+      <!-- ══ PANTALLA 4: CARGANDO ══ -->
+      <div id="sLoading" class="hidden fade-up">
+        <div class="flex flex-col items-center justify-center py-20 gap-5 text-center">
+          <div class="spinner"></div>
+          <p class="text-sm font-semibold text-gray-600">Guardando respuestas…</p>
+          <p class="text-xs text-gray-400">Por favor no cierre esta ventana.</p>
+        </div>
+      </div>
+
+      <!-- ══ PANTALLA 5: FINALIZADO ══ -->
+      <div id="sFin" class="hidden fade-up">
+        <div class="text-center py-12">
+          <div class="text-6xl mb-4">✓</div>
+          <h2 class="text-xl font-bold text-gray-900 mb-3">Evaluación completada</h2>
+          <p id="finMsg" class="text-sm text-gray-500 leading-relaxed mb-8 max-w-sm mx-auto"></p>
+          <button onclick="reiniciar()"
+                  class="w-full bg-blue-900 hover:bg-blue-950 text-white font-semibold text-base py-3.5 rounded-lg transition">
+            Nueva evaluación
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
